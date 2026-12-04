@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6b1c28">
+  <meta name="description" content="위드마크 공식으로 혈중알코올농도를 추정하는 간단한 계산기. 추정치이며 운전 판단에 쓰지 마세요.">
+  <title>혈중알코올농도 계산기</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236b1c28'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='28' font-family='system-ui' fill='white'%3E%25%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f3efe8;
+      --ink: #1c1412;
+      --muted: #6a5c56;
+      --card: #fffdf9;
+      --wine: #8b1e2d;
+      --wine-dark: #5c121c;
+      --line: #e4d9d0;
+      --chip: #f6efe8;
+      --ok: #157347;
+      --ok-bg: #e7f6ee;
+      --warn: #9a5b00;
+      --warn-bg: #fff3dc;
+      --danger: #b42318;
+      --danger-bg: #fdecea;
+      --shadow: 0 8px 28px rgba(40, 18, 16, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Pretendard", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(1200px 400px at 50% -80px, #f8e6e4 0%, transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header { padding: 8px 4px 16px; }
+    header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.03em;
+      color: var(--wine-dark);
+    }
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .disclaimer {
+      background: #fff4e8;
+      border: 1.5px solid #e8c48a;
+      color: #6a3d00;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .disclaimer strong { display: block; margin-bottom: 4px; font-size: 1.02rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--wine-dark);
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    input[type="number"], input[type="datetime-local"], select {
+      width: 100%;
+      font: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid #d8cdc4;
+      border-radius: 12px;
+      padding: 12px 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--wine);
+      box-shadow: 0 0 0 3px rgba(139, 30, 45, 0.12);
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg button, .mode button, .unit, .add, .icon-btn, .reset {
+      font: inherit;
+      cursor: pointer;
+    }
+    .seg button {
+      border: 1.5px solid #d8cdc4;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .seg button.on, .mode button.on {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+    }
+    .drink {
+      border: 1px solid var(--line);
+      background: #fbf8f4;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .drink-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .drink-top select { flex: 1; }
+    .icon-btn {
+      flex: 0 0 44px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid #e0cfc8;
+      background: #fff;
+      color: var(--wine);
+      font-size: 1.2rem;
+    }
+    .units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .unit {
+      border: 1px solid #e0d3c8;
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--wine-dark);
+    }
+    .add, .reset {
+      width: 100%;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .add {
+      margin-top: 2px;
+      border: 1.5px dashed #c9a8a4;
+      background: #fff;
+      color: var(--wine);
+    }
+    .mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode button {
+      border: 1.5px solid #d8cdc4;
+      background: #fff;
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .hint { color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+    .result {
+      text-align: center;
+      padding: 20px 16px 16px;
+    }
+    .result .label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .bac {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 6px 0 4px;
+      line-height: 1.15;
+    }
+    .peak { font-size: 1.05rem; color: var(--muted); margin-bottom: 12px; }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+    .level-below { background: var(--ok-bg); color: var(--ok); }
+    .level-suspend { background: var(--warn-bg); color: var(--warn); }
+    .level-cancel { background: var(--danger-bg); color: var(--danger); }
+    .card.level-below { border-color: #b7e0c6; }
+    .card.level-suspend { border-color: #efd199; }
+    .card.level-cancel { border-color: #f3b4ae; }
+    .times {
+      text-align: left;
+      margin-top: 16px;
+      background: var(--chip);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .times div { margin: 0 0 8px; }
+    .times div:last-child { margin: 0; }
+    .times b { display: block; font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+    .times span { font-size: 1.05rem; font-weight: 800; }
+    .empty { color: var(--muted); font-size: 1.05rem; padding: 8px 0; }
+    .reset {
+      margin-top: 12px;
+      border: 1.5px solid #d8cdc4;
+      background: #fff;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>혈중알코올농도 계산기</h1>
+      <p>위드마크 공식으로 보는 추정치예요.</p>
+    </header>
+
+    <aside class="disclaimer" role="note">
+      <strong>면책: 운전 가능 여부를 판단하는 데 쓰지 마세요.</strong>
+      이 값은 추정치일 뿐이며, 간 기능·공복 여부·체질에 따라 차이가 큽니다. 정확한 농도는 측정기로만 알 수 있습니다.
+    </aside>
+
+    <section class="card">
+      <h2>기본 정보</h2>
+      <div class="row">
+        <label class="field">체중 (kg)
+          <input id="weight" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="70">
+        </label>
+        <div class="field">성별
+          <div class="seg" role="group" aria-label="성별">
+            <button type="button" id="sex-m" class="on" data-r="0.68">남성</button>
+            <button type="button" id="sex-f" data-r="0.55">여성</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>마신 술</h2>
+      <div id="drinks"></div>
+      <button type="button" class="add" id="add-drink">+ 술 추가</button>
+    </section>
+
+    <section class="card">
+      <h2>언제 마셨나요?</h2>
+      <div class="mode" role="group" aria-label="시간 입력 방식">
+        <button type="button" id="mode-ago" class="on">몇 시간 전</button>
+        <button type="button" id="mode-at">마신 시각</button>
+      </div>
+      <div id="ago-fields" class="row">
+        <label class="field">시간
+          <input id="hours" type="number" inputmode="decimal" min="0" max="72" step="0.1" value="1.5">
+        </label>
+        <label class="field">분
+          <input id="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="0">
+        </label>
+      </div>
+      <div id="at-fields" hidden>
+        <label class="field">마시기 시작한 시각
+          <input id="drank-at" type="datetime-local">
+        </label>
+      </div>
+      <p class="hint">여러 잔을 마셨다면 처음 마시기 시작한 시각을 넣어 주세요. 분해는 느린 속도(시간당 0.010%)를 기준으로 더 오래 남은 시간을 보여 줍니다.</p>
+    </section>
+
+    <section class="card result" id="result-card">
+      <div id="result"></div>
+    </section>
+
+    <button type="button" class="reset" id="reset">입력 초기화</button>
+
+    <footer>
+      <div>v1.0</div>
+      <div>RW PARK, <a href="mailto:rwpark@mail.grokbot.com">rwpark@mail.grokbot.com</a></div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { R_MALE, R_FEMALE, estimate, levelFromBac, LIMIT_SUSPEND, LIMIT_CANCEL } from './calc.js';
+
+    const PRESETS = {
+      soju: { name: '소주', abv: 16.5, units: [{ label: '1잔 50cc', cc: 50 }, { label: '1병 360cc', cc: 360 }] },
+      beer: { name: '맥주', abv: 4.5, units: [{ label: '1잔 200cc', cc: 200 }, { label: '캔 355cc', cc: 355 }, { label: '500cc', cc: 500 }] },
+      wine: { name: '와인', abv: 12.5, units: [{ label: '1잔 150cc', cc: 150 }, { label: '1병 750cc', cc: 750 }] },
+      makgeolli: { name: '막걸리', abv: 6, units: [{ label: '1사발 200cc', cc: 200 }, { label: '1병 750cc', cc: 750 }] },
+      whiskey: { name: '위스키', abv: 40, units: [{ label: '1샷 30cc', cc: 30 }, { label: '더블 60cc', cc: 60 }] },
+      custom: { name: '직접 입력', abv: '', units: [{ label: '+50cc', cc: 50 }, { label: '+100cc', cc: 100 }] },
+    };
+
+    const STORE = 'bac-calc-v1';
+    const $ = (id) => document.getElementById(id);
+
+    let state = {
+      weight: '',
+      r: R_MALE,
+      drinks: [{ id: 1, type: 'wine', abv: 12.5, cc: '' }],
+      mode: 'ago',
+      hours: '1.5',
+      minutes: '0',
+      drankAt: '',
+    };
+    let nextId = 2;
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s && typeof s === 'object') {
+          state = { ...state, ...s };
+          if (!Array.isArray(state.drinks) || !state.drinks.length) {
+            state.drinks = [{ id: 1, type: 'wine', abv: 12.5, cc: '' }];
+          }
+          nextId = Math.max(2, ...state.drinks.map((d) => Number(d.id) || 0)) + 1;
+        }
+      } catch {}
+    }
+
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {}
+    }
+
+    function elapsedHours() {
+      if (state.mode === 'at') {
+        if (!state.drankAt) return null;
+        const t = new Date(state.drankAt).getTime();
+        if (Number.isNaN(t)) return null;
+        const h = (Date.now() - t) / 3600000;
+        if (h < 0) return null;
+        return h;
+      }
+      const h = Number(state.hours) || 0;
+      const m = Number(state.minutes) || 0;
+      return Math.max(0, h + m / 60);
+    }
+
+    function fmtBac(n) {
+      return (Math.round(n * 1000) / 1000).toFixed(3);
+    }
+
+    function fmtDuration(hours) {
+      const totalMin = Math.max(0, Math.round(hours * 60));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h <= 0 && m <= 0) return '곧';
+      if (h <= 0) return `약 ${m}분`;
+      if (m === 0) return `약 ${h}시간`;
+      return `약 ${h}시간 ${m}분`;
+    }
+
+    function fmtWhen(remainingHours) {
+      const when = new Date(Date.now() + remainingHours * 3600000);
+      const now = new Date();
+      const sameDay = when.getFullYear() === now.getFullYear()
+        && when.getMonth() === now.getMonth()
+        && when.getDate() === now.getDate();
+      const hh = String(when.getHours()).padStart(2, '0');
+      const mm = String(when.getMinutes()).padStart(2, '0');
+      const day = sameDay ? '오늘' : `${when.getMonth() + 1}/${when.getDate()}`;
+      return `${fmtDuration(remainingHours)} 후 (${day} ${hh}:${mm})`;
+    }
+
+    function badgeText(level) {
+      if (level === 'cancel') return '면허취소 기준(0.08%) 이상으로 추정';
+      if (level === 'suspend') return '면허정지 기준(0.03%) 이상이거나 그 근처';
+      return '단속 기준(0.03%) 미만으로 추정';
+    }
+
+    function renderDrinks() {
+      const box = $('drinks');
+      box.innerHTML = state.drinks.map((d) => {
+        const p = PRESETS[d.type] || PRESETS.custom;
+        const opts = Object.entries(PRESETS).map(([k, v]) =>
+          `<option value="${k}" ${d.type === k ? 'selected' : ''}>${v.name}</option>`
+        ).join('');
+        const units = p.units.map((u) =>
+          `<button type="button" class="unit" data-add="${d.id}" data-cc="${u.cc}">+ ${u.label}</button>`
+        ).join('');
+        return `<div class="drink" data-id="${d.id}">
+          <div class="drink-top">
+            <select data-type="${d.id}" aria-label="술 종류">${opts}</select>
+            <button type="button" class="icon-btn" data-del="${d.id}" aria-label="삭제">×</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">도수 (%)
+              <input type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${d.abv}" data-abv="${d.id}">
+            </label>
+            <label class="field">양 (cc)
+              <input type="number" inputmode="decimal" min="0" max="5000" step="1" value="${d.cc}" data-cc="${d.id}" placeholder="0">
+            </label>
+          </div>
+          <div class="units">${units}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderForm() {
+      $('weight').value = state.weight;
+      $('sex-m').classList.toggle('on', state.r === R_MALE);
+      $('sex-f').classList.toggle('on', state.r === R_FEMALE);
+      $('mode-ago').classList.toggle('on', state.mode === 'ago');
+      $('mode-at').classList.toggle('on', state.mode === 'at');
+      $('ago-fields').hidden = state.mode !== 'ago';
+      $('at-fields').hidden = state.mode !== 'at';
+      $('hours').value = state.hours;
+      $('minutes').value = state.minutes;
+      $('drank-at').value = state.drankAt;
+      renderDrinks();
+      renderResult();
+    }
+
+    function renderResult() {
+      const card = $('result-card');
+      const box = $('result');
+      const weight = Number(state.weight);
+      const hours = elapsedHours();
+      const drinks = state.drinks
+        .map((d) => ({ cc: Number(d.cc), abv: Number(d.abv) }))
+        .filter((d) => d.cc > 0 && d.abv > 0);
+      if (!(weight > 0) || !drinks.length || hours === null) {
+        card.className = 'card result';
+        box.innerHTML = '<p class="empty">체중, 술의 양, 마신 시간을 입력하면 바로 계산됩니다.</p>';
+        return;
+      }
+      const est = estimate({ weightKg: weight, r: state.r, drinks, hoursElapsed: hours });
+      const level = levelFromBac(est.maxNow);
+      card.className = `card result level-${level}`;
+      const range = (est.minNow === 0 && est.maxNow === 0)
+        ? '0%'
+        : `${fmtBac(est.minNow)} ~ ${fmtBac(est.maxNow)}%`;
+      const to03 = est.toSuspend.already
+        ? '이미 0.03% 미만으로 추정됩니다.'
+        : fmtWhen(est.toSuspend.remaining);
+      const to0 = est.toZero.already
+        ? '이미 거의 0%로 추정됩니다.'
+        : fmtWhen(est.toZero.remaining);
+      box.innerHTML = `
+        <div class="label">현재 추정 혈중농도</div>
+        <div class="bac">${range}</div>
+        <div class="peak">최고 농도 약 ${fmtBac(est.peak)}% · 알코올 ${est.grams.toFixed(1)}g</div>
+        <div class="badge level-${level}">${badgeText(level)}</div>
+        <div class="times">
+          <div><b>0.03% 미만까지 (느린 분해 기준)</b><span>${to03}</span></div>
+          <div><b>0%까지 (느린 분해 기준)</b><span>${to0}</span></div>
+        </div>
+        <p class="hint">범위는 시간당 0.015%(빠름) ~ 0.010%(느림) 분해를 가정한 값입니다.</p>
+      `;
+    }
+
+    function bind() {
+      $('weight').addEventListener('input', (e) => { state.weight = e.target.value; tick(); });
+      $('sex-m').addEventListener('click', () => { state.r = R_MALE; renderForm(); tick(); });
+      $('sex-f').addEventListener('click', () => { state.r = R_FEMALE; renderForm(); tick(); });
+      $('mode-ago').addEventListener('click', () => { state.mode = 'ago'; renderForm(); tick(); });
+      $('mode-at').addEventListener('click', () => {
+        state.mode = 'at';
+        if (!state.drankAt) {
+          const d = new Date(Date.now() - 90 * 60 * 1000);
+          const pad = (n) => String(n).padStart(2, '0');
+          state.drankAt = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        renderForm(); tick();
+      });
+      $('hours').addEventListener('input', (e) => { state.hours = e.target.value; tick(); });
+      $('minutes').addEventListener('input', (e) => { state.minutes = e.target.value; tick(); });
+      $('drank-at').addEventListener('input', (e) => { state.drankAt = e.target.value; tick(); });
+      $('add-drink').addEventListener('click', () => {
+        state.drinks.push({ id: nextId++, type: 'wine', abv: 12.5, cc: '' });
+        renderDrinks(); tick();
+      });
+      $('drinks').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del]');
+        if (del) {
+          const id = Number(del.dataset.del);
+          if (state.drinks.length === 1) {
+            state.drinks[0] = { id: nextId++, type: 'wine', abv: 12.5, cc: '' };
+          } else {
+            state.drinks = state.drinks.filter((d) => d.id !== id);
+          }
+          renderDrinks(); tick();
+          return;
+        }
+        const add = e.target.closest('[data-add]');
+        if (add) {
+          const id = Number(add.dataset.add);
+          const d = state.drinks.find((x) => x.id === id);
+          if (d) d.cc = Math.round((Number(d.cc) || 0) + Number(add.dataset.cc));
+          renderDrinks(); tick();
+        }
+      });
+      $('drinks').addEventListener('change', (e) => {
+        const t = e.target.closest('[data-type]');
+        if (t) {
+          const d = state.drinks.find((x) => x.id === Number(t.dataset.type));
+          if (d) {
+            d.type = t.value;
+            const p = PRESETS[d.type];
+            if (p) d.abv = p.abv;
+          }
+          renderDrinks(); tick();
+        }
+      });
+      $('drinks').addEventListener('input', (e) => {
+        const abv = e.target.closest('[data-abv]');
+        const cc = e.target.closest('[data-cc]');
+        if (abv) {
+          const d = state.drinks.find((x) => x.id === Number(abv.dataset.abv));
+          if (d) d.abv = abv.value;
+          tick();
+        }
+        if (cc) {
+          const d = state.drinks.find((x) => x.id === Number(cc.dataset.cc));
+          if (d) d.cc = cc.value;
+          tick();
+        }
+      });
+      $('reset').addEventListener('click', () => {
+        state = {
+          weight: '',
+          r: R_MALE,
+          drinks: [{ id: 1, type: 'wine', abv: 12.5, cc: '' }],
+          mode: 'ago',
+          hours: '1.5',
+          minutes: '0',
+          drankAt: '',
+        };
+        nextId = 2;
+        localStorage.removeItem(STORE);
+        renderForm();
+      });
+    }
+
+    function tick() {
+      save();
+      renderResult();
+    }
+
+    load();
+    bind();
+    renderForm();
+    setInterval(() => { if (state.mode === 'at') renderResult(); }, 30000);
+  </script>
+</body>
+</html>
