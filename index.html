@@ -303,6 +303,50 @@
       font-weight: 700;
       font-size: 0.95rem;
     }
+    .feedback-open {
+      display: block;
+      margin: 18px auto 0;
+      padding: 12px 8px;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .feedback-open:active { color: var(--wine-dark); }
+    .hp {
+      position: absolute;
+      left: -10000px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .feedback-form textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      font: inherit;
+      background: #fff;
+    }
+    .feedback-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 0 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .feedback-status { margin: 12px 0 0; text-align: center; font-weight: 800; }
+    .feedback-status.ok { color: var(--ok); }
+    .feedback-status.err { color: var(--danger); }
     footer {
       margin-top: 22px;
       text-align: center;
@@ -388,9 +432,7 @@
       font-weight: 800;
       color: var(--wine);
     }
-    @media (max-width: 420px) {
-      .drink .row { flex-direction: column; }
-    }
+    .drink .row { flex-direction: column; }
   </style>
 </head>
 <body>
@@ -473,8 +515,10 @@
     <button type="button" class="reset" id="reset">입력 초기화</button>
     <p id="reset-note" class="reset-note" role="status" aria-live="polite" hidden></p>
 
+    <button type="button" class="feedback-open" id="feedback-open">의견 보내기</button>
+
     <footer>
-      <div>v1.6</div>
+      <div>v1.7</div>
     </footer>
   </div>
 
@@ -501,6 +545,30 @@
     </div>
   </div>
 
-  <script type="module" src="./app.v1.6.js"></script>
+
+  <div id="feedback-sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" id="feedback-backdrop"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <div class="sheet-head">
+        <h2 id="feedback-title">의견 보내기</h2>
+        <button type="button" class="icon-btn" id="feedback-close" aria-label="닫기">×</button>
+      </div>
+      <form id="feedback-form" class="feedback-form">
+        <label class="hp" aria-hidden="true">회사
+          <input id="feedback-website" type="text" name="company" tabindex="-1" autocomplete="off">
+        </label>
+        <label class="field">개선하면 좋을 점을 적어 주세요
+          <textarea id="feedback-message" maxlength="1000" rows="6" required></textarea>
+        </label>
+        <div class="feedback-meta">
+          <span>입력한 내용만 전송됩니다</span>
+          <span id="feedback-count">0 / 1000</span>
+        </div>
+        <button type="submit" class="sheet-native" id="feedback-submit">보내기</button>
+      </form>
+      <p id="feedback-status" class="feedback-status" role="status" hidden></p>
+    </div>
+  </div>
+  <script type="module" src="./app.v1.7.js"></script>
 </body>
 </html>

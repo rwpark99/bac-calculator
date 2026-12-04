@@ -1,0 +1,12 @@
+{
+  "name": "sulkkae",
+  "compatibility_date": "2026-12-04",
+  "pages_build_output_dir": ".",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sulkkae-feedback",
+      "database_id": "4fbca599-37c6-4b4d-a523-6733f8416921"
+    }
+  ]
+}
