@@ -290,6 +290,18 @@
       font-size: 0.85rem;
     }
     footer a { color: inherit; }
+    .safe-note {
+      margin: 10px 4px 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--wine-dark);
+    }
+    .glasses {
+      margin-top: 4px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--wine);
+    }
     @media (max-width: 420px) {
       .drink .row { flex-direction: column; }
     }
@@ -306,13 +318,14 @@
       <strong>면책: 운전 가능 여부를 판단하는 데 쓰지 마세요.</strong>
       이 값은 추정치일 뿐이며, 간 기능·공복 여부·체질에 따라 차이가 큽니다. 정확한 농도는 측정기로만 알 수 있습니다.
     </aside>
+    <p class="safe-note">안전을 위해 한 잔 양과 도수는 높은 쪽으로, 분해는 느린 쪽으로 추정합니다.</p>
 
     <section class="card">
       <h2>기본 정보</h2>
       <label class="field">체중 (kg) · 1kg 단위
         <div class="stepper">
           <button type="button" class="step" id="weight-minus" aria-label="체중 줄이기">−</button>
-          <input id="weight" type="text" inputmode="decimal" placeholder="70" aria-label="체중">
+          <input id="weight" type="text" inputmode="decimal" value="70" placeholder="70" aria-label="체중">
           <button type="button" class="step" id="weight-plus" aria-label="체중 늘리기">＋</button>
         </div>
       </label>
@@ -371,11 +384,11 @@
     <button type="button" class="reset" id="reset">입력 초기화</button>
 
     <footer>
-      <div>v1.1</div>
+      <div>v1.2</div>
       <div>RW PARK, <a href="mailto:rwpark@mail.grokbot.com">rwpark@mail.grokbot.com</a></div>
     </footer>
   </div>
 
-  <script type="module" src="./app.v1.1.js"></script>
+  <script type="module" src="./app.v1.2.js"></script>
 </body>
 </html>
