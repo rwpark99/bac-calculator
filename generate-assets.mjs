@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SHARE_URL = 'https://bac-calc.rwpark-hwp.workers.dev/';
+const SHARE_URL = 'https://sulkkae.pages.dev/';
 const require = createRequire(import.meta.url);
 let QRCode;
 try {

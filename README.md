@@ -2,10 +2,10 @@
 
 위드마크 공식으로 현재 혈중알코올농도(BAC)를 추정하는 작은 웹앱입니다.
 
-- 배포: https://bac-calc.rwpark-hwp.workers.dev/
+- 배포: https://sulkkae.pages.dev/
 - 계산은 브라우저에서만 이루어지며, 입력값은 기기의 localStorage에만 남습니다. 서버로 보내지 않습니다.
 
-버전: v1.4. 앱 주소를 공유하기(링크 복사, QR, 문자, 이메일, 휴대폰 공유)할 수 있습니다. 기본 한 잔·도수는 높은 쪽으로, 분해는 느린 쪽으로 추정합니다. 체중·양·시간은 −/＋ 버튼(길게 누르면 연속)으로도 바꿀 수 있고, 숫자 직접 입력도 됩니다.
+버전: v1.5. Cloudflare Pages(https://sulkkae.pages.dev/)에서 제공합니다. 앱 주소를 공유하기(링크 복사, QR, 문자, 이메일, 휴대폰 공유)할 수 있습니다. 기본 한 잔·도수는 높은 쪽으로, 분해는 느린 쪽으로 추정합니다. 체중·양·시간은 −/＋ 버튼(길게 누르면 연속)으로도 바꿀 수 있고, 숫자 직접 입력도 됩니다.
 
 ## 사용 방법
 
@@ -26,23 +26,18 @@
 
 ## 공유
 
-앱 주소 `https://bac-calc.rwpark-hwp.workers.dev/`만 공유합니다. 입력값은 URL에 넣지 않습니다.
+앱 주소 `https://sulkkae.pages.dev/`만 공유합니다. 입력값은 URL에 넣지 않습니다.
 
 QR 코드와 미리보기 이미지(`qr.svg`, `qr.png`, `og.png`)는 빌드 때 생성해 정적 파일로 넣습니다.
 
 ```bash
 node generate-assets.mjs   # QR·OG 이미지를 다시 만들 때
-node build-worker.mjs
 ```
 
 ## 배포
 
-Cloudflare Workers 무료 플랜, 워커 이름 `bac-calc`. 정적 HTML/JS만 제공합니다.
-
-```bash
-node build-worker.mjs
-# worker.js를 Cloudflare Workers에 배포
-```
+Cloudflare Pages 무료 플랜, 프로젝트 이름 `sulkkae`, 주소 https://sulkkae.pages.dev/ .
+이전 주소 `https://bac-calc.rwpark-hwp.workers.dev/` 는 새 주소로 301 이동합니다.
 
 ## 라이선스
 

@@ -1,6 +1,6 @@
 {
   "name": "bac-calc",
-  "main": "worker.js",
+  "main": "redirect-worker.js",
   "compatibility_date": "2026-12-04",
   "workers_dev": true
 }
