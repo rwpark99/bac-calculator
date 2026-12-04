@@ -7,6 +7,17 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
   <meta name="description" content="위드마크 공식으로 혈중알코올농도를 추정하는 간단한 계산기. 추정치이며 운전 판단에 쓰지 마세요.">
   <title>혈중알코올농도 계산기</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bac-calc.rwpark-hwp.workers.dev/">
+  <meta property="og:title" content="혈중알코올농도 계산기">
+  <meta property="og:description" content="위드마크 공식으로 혈중알코올농도를 추정하는 간단한 계산기. 추정치이며 운전 판단에 쓰지 마세요.">
+  <meta property="og:image" content="https://bac-calc.rwpark-hwp.workers.dev/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="혈중알코올농도 계산기">
+  <meta name="twitter:description" content="위드마크 공식으로 혈중알코올농도를 추정하는 간단한 계산기. 추정치이며 운전 판단에 쓰지 마세요.">
+  <meta name="twitter:image" content="https://bac-calc.rwpark-hwp.workers.dev/og.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236b1c28'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='28' font-family='system-ui' fill='white'%3E%25%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -290,6 +301,72 @@
       font-size: 0.85rem;
     }
     footer a { color: inherit; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .share-open {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      border: 1.5px solid var(--wine);
+      background: #fff;
+      color: var(--wine);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 44px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .share-open:active { background: var(--wine); color: #fff; }
+    body.sheet-open { overflow: hidden; }
+    .sheet[hidden] { display: none; }
+    .sheet { position: fixed; inset: 0; z-index: 40; }
+    .sheet-backdrop { position: absolute; inset: 0; background: rgba(28, 20, 18, 0.45); }
+    .sheet-card {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      max-height: 92vh;
+      overflow: auto;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(40, 18, 16, 0.16);
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sheet-head h2 { margin: 0; font-size: 1.2rem; color: var(--wine-dark); }
+    .sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+    .sheet-native, .sheet-secondary, .qr-box a {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 14px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 1.05rem;
+      min-height: 52px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sheet-native { background: var(--wine); color: #fff; border: 0; }
+    .sheet-native:active { background: var(--wine-dark); }
+    .sheet-secondary, .qr-box a {
+      background: #fff;
+      color: var(--wine-dark);
+      border: 1.5px solid #d8cdc4;
+    }
+    .share-copy-ok { text-align: center; font-weight: 800; color: var(--ok); margin: 4px 0 0; }
+    .qr-box {
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .qr-box img { width: 240px; height: 240px; image-rendering: pixelated; display: block; margin: 0 auto 12px; }
     .safe-note {
       margin: 10px 4px 0;
       font-size: 0.95rem;
@@ -309,9 +386,12 @@
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <h1>혈중알코올농도 계산기</h1>
-      <p>위드마크 공식으로 보는 추정치예요.</p>
+    <header class="topbar">
+      <div>
+        <h1>혈중알코올농도 계산기</h1>
+        <p>위드마크 공식으로 보는 추정치예요.</p>
+      </div>
+      <button type="button" class="share-open" id="share-open" aria-haspopup="dialog">공유</button>
     </header>
 
     <aside class="disclaimer" role="note">
@@ -384,11 +464,34 @@
     <button type="button" class="reset" id="reset">입력 초기화</button>
 
     <footer>
-      <div>v1.3</div>
+      <div>v1.4</div>
       <div>RW PARK</div>
     </footer>
   </div>
 
-  <script type="module" src="./app.v1.3.js"></script>
+  <div id="share-sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" id="share-backdrop"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="sheet-head">
+        <h2 id="share-title">공유하기</h2>
+        <button type="button" class="icon-btn" id="share-close" aria-label="닫기">×</button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-native" id="share-native" hidden>휴대폰으로 공유</button>
+        <button type="button" class="sheet-secondary" id="share-copy">링크 복사</button>
+        <p class="share-copy-ok" id="share-copy-msg" hidden>복사됨</p>
+      </div>
+      <div class="qr-box">
+        <img src="./qr.svg" width="240" height="240" alt="앱 주소 QR 코드">
+        <a class="sheet-secondary" id="share-qr-save" href="./qr.png" download="혈중알코올농도계산기-QR.png">QR 이미지 저장</a>
+      </div>
+      <div class="sheet-actions">
+        <a class="sheet-secondary" id="share-sms">문자로 보내기</a>
+        <a class="sheet-secondary" id="share-mail">이메일로 보내기</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.v1.4.js"></script>
 </body>
 </html>
