@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const files = {
   '/index.html': ['text/html; charset=utf-8', fs.readFileSync('index.html', 'utf8')],
   '/calc.js': ['application/javascript; charset=utf-8', fs.readFileSync('calc.js', 'utf8')],
-  '/app.v1.2.js': ['application/javascript; charset=utf-8', fs.readFileSync('app.v1.2.js', 'utf8')],
+  '/app.v1.3.js': ['application/javascript; charset=utf-8', fs.readFileSync('app.v1.3.js', 'utf8')],
 };
 
 const worker = `const F = ${JSON.stringify(files)};
