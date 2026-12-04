@@ -296,6 +296,13 @@
       color: var(--muted);
       font-weight: 700;
     }
+    .reset-note {
+      margin: 10px 4px 0;
+      text-align: center;
+      color: var(--ok);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
     footer {
       margin-top: 22px;
       text-align: center;
@@ -464,10 +471,10 @@
     </section>
 
     <button type="button" class="reset" id="reset">입력 초기화</button>
+    <p id="reset-note" class="reset-note" role="status" aria-live="polite" hidden></p>
 
     <footer>
-      <div>v1.5</div>
-      <div>RW PARK</div>
+      <div>v1.6</div>
     </footer>
   </div>
 
@@ -494,6 +501,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.v1.5.js"></script>
+  <script type="module" src="./app.v1.6.js"></script>
 </body>
 </html>
